@@ -3,6 +3,7 @@ import HanhDongChungTu from '@/Components/HanhDongChungTu';
 import OTaiFile from '@/Components/OTaiFile';
 import ThemChungTu from '@/Components/ThemChungTu';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import ChuyenTrangThai from '@/Components/ChuyenTrangThai';
 import {
     LOAI_LO,
     PHUONG_THUC,
@@ -89,6 +90,8 @@ export default function Show({ auth, loHang: l, loaiChungTu = [] }) {
                     {l.ghi_chu && <p className="mt-2 text-sm italic text-gray-500">{l.ghi_chu}</p>}
                 </div>
 
+                <ChuyenTrangThai loHang={l} />
+                    
                 <div className="bg-white p-6 shadow sm:rounded-lg">
                     <div className="mb-3 flex items-center justify-between">
                         <h3 className="font-semibold text-gray-800">Checklist chứng từ</h3>

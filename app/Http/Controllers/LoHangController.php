@@ -9,7 +9,9 @@ use App\Models\User;
 use App\Services\LoHangService;
 use App\Models\LoaiChungTu;
 use Inertia\Inertia;
-
+use App\Models\TepDinhKem;
+use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 class LoHangController extends Controller
 {
     public function index()
@@ -64,13 +66,22 @@ class LoHangController extends Controller
         return Inertia::render('LoHang/Edit', ['loHang' => $loHang] + $this->duLieuForm());
     }
 
-    public function update(LoHangRequest $request, LoHang $loHang)
+         public function update(LoHangRequest $request, LoHang $loHang, LoHangService $service)
     {
         $this->chanNeuKhoa($loHang);
 
-        $loHang->update($request->validated());
+        $service->capNhat($loHang, $request->validated(), $request->user());
 
         return redirect()->route('lo-hang.show', $loHang)->with('thanh_cong', 'Đã cập nhật lô hàng.');
+    }
+
+    public function chuyenTrangThai(Request $request, LoHang $loHang, LoHangService $service)
+    {
+        $data = $request->validate(['trang_thai' => ['required', 'string']]);
+
+        $lo = $service->chuyenTrangThai($loHang, $data['trang_thai']);
+
+        return back()->with('thanh_cong', 'Đã chuyển lô sang "' . $lo->trang_thai->nhan() . '".');
     }
 
     // Xóa mềm
@@ -81,6 +92,13 @@ class LoHangController extends Controller
         $loHang->delete();
 
         return redirect()->route('lo-hang.index')->with('thanh_cong', "Đã xóa lô {$loHang->so_ho_so}.");
+    }
+        private function daCoFile(LoHang $loHang): bool
+    {
+        // Tính cả file và chứng từ đã xóa mềm
+        return TepDinhKem::withTrashed()
+            ->whereIn('chung_tu_id', $loHang->chungTu()->withTrashed()->select('id'))
+            ->exists();
     }
 
     private function chanNeuKhoa(LoHang $loHang): void
