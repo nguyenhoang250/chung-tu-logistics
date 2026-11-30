@@ -38,3 +38,21 @@ export const TRANG_THAI_BAN_GOC = {
     da_gui: 'Đã gửi',
     khach_da_nhan: 'Khách đã nhận',
 };
+// Phải khớp với SO_NGAY_CANH_BAO trong ViecCanLamController.php
+export const SO_NGAY_SAP_TOI_HAN = 3;
+
+// Trả về nhãn cảnh báo cho hạn xử lý, hoặc null nếu chưa cần cảnh báo
+export function canhBaoHan(han, trangThaiLo, nguong = SO_NGAY_SAP_TOI_HAN) {
+    if (!han || trangThaiLo === 'hoan_tat') return null;
+
+    const [y, m, d] = han.slice(0, 10).split('-').map(Number);
+    const homNay = new Date();
+    homNay.setHours(0, 0, 0, 0);
+    const soNgay = Math.round((new Date(y, m - 1, d) - homNay) / 86400000);
+
+    if (soNgay < 0) return { nhan: `Quá hạn ${-soNgay} ngày`, mau: 'bg-red-100 text-red-700' };
+    if (soNgay === 0) return { nhan: 'Hạn hôm nay', mau: 'bg-red-100 text-red-700' };
+    if (soNgay <= nguong) return { nhan: `Còn ${soNgay} ngày`, mau: 'bg-amber-100 text-amber-700' };
+
+    return null;
+}

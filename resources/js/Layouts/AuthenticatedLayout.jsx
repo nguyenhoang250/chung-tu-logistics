@@ -7,6 +7,7 @@ import { useState } from 'react';
 
 export default function AuthenticatedLayout({ header, children }) {
     const user = usePage().props.auth.user;
+    const laAdmin = user.role === 'admin';
 
     const [showingNavigationDropdown, setShowingNavigationDropdown] =
         useState(false);
@@ -18,49 +19,51 @@ export default function AuthenticatedLayout({ header, children }) {
                     <div className="flex h-16 justify-between">
                         <div className="flex">
                             <div className="flex shrink-0 items-center">
-                                <Link href="/">
+                                <Link href={route('dashboard')}>
                                     <ApplicationLogo className="block h-9 w-auto fill-current text-gray-800" />
                                 </Link>
                             </div>
 
                             <div className="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
-    <NavLink
-        href={route('dashboard')}
-        active={route().current('dashboard')}
-    >
-        Dashboard
-    </NavLink>
+                                <NavLink
+                                    href={route('dashboard')}
+                                    active={route().current('dashboard')}
+                                >
+                                    Việc cần làm
+                                </NavLink>
 
-    <NavLink
-        href={route('khach-hang.index')}
-        active={route().current('khach-hang.*')}
-    >
-        Khách hàng
-    </NavLink>
-    <NavLink
-    href={route('lo-hang.index')}
-    active={route().current('lo-hang.*')}
->
-    Lô hàng
-</NavLink>
+                                <NavLink
+                                    href={route('khach-hang.index')}
+                                    active={route().current('khach-hang.*')}
+                                >
+                                    Khách hàng
+                                </NavLink>
 
-    {user.role === 'admin' && (
-        <NavLink
-            href={route('loai-chung-tu.index')}
-            active={route().current('loai-chung-tu.*')}
-        >
-            Loại chứng từ
-        </NavLink>
-    )}
-    {user.role === 'admin' && (
-    <NavLink
-        href={route('mau-checklist.index')}
-        active={route().current('mau-checklist.*')}
-    >
-        Mẫu checklist
-    </NavLink>
-)}
-</div>
+                                <NavLink
+                                    href={route('lo-hang.index')}
+                                    active={route().current('lo-hang.*')}
+                                >
+                                    Lô hàng
+                                </NavLink>
+
+                                {laAdmin && (
+                                    <NavLink
+                                        href={route('loai-chung-tu.index')}
+                                        active={route().current('loai-chung-tu.*')}
+                                    >
+                                        Loại chứng từ
+                                    </NavLink>
+                                )}
+
+                                {laAdmin && (
+                                    <NavLink
+                                        href={route('mau-checklist.index')}
+                                        active={route().current('mau-checklist.*')}
+                                    >
+                                        Mẫu checklist
+                                    </NavLink>
+                                )}
+                            </div>
                         </div>
 
                         <div className="hidden sm:ms-6 sm:flex sm:items-center">
@@ -162,8 +165,40 @@ export default function AuthenticatedLayout({ header, children }) {
                             href={route('dashboard')}
                             active={route().current('dashboard')}
                         >
-                            Dashboard
+                            Việc cần làm
                         </ResponsiveNavLink>
+
+                        <ResponsiveNavLink
+                            href={route('khach-hang.index')}
+                            active={route().current('khach-hang.*')}
+                        >
+                            Khách hàng
+                        </ResponsiveNavLink>
+
+                        <ResponsiveNavLink
+                            href={route('lo-hang.index')}
+                            active={route().current('lo-hang.*')}
+                        >
+                            Lô hàng
+                        </ResponsiveNavLink>
+
+                        {laAdmin && (
+                            <ResponsiveNavLink
+                                href={route('loai-chung-tu.index')}
+                                active={route().current('loai-chung-tu.*')}
+                            >
+                                Loại chứng từ
+                            </ResponsiveNavLink>
+                        )}
+
+                        {laAdmin && (
+                            <ResponsiveNavLink
+                                href={route('mau-checklist.index')}
+                                active={route().current('mau-checklist.*')}
+                            >
+                                Mẫu checklist
+                            </ResponsiveNavLink>
+                        )}
                     </div>
 
                     <div className="border-t border-gray-200 pb-1 pt-4">

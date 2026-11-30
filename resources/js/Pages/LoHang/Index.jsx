@@ -1,5 +1,5 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import { LOAI_LO, PHUONG_THUC, TRANG_THAI_LO, dinhDangNgay } from '@/constants';
+import { LOAI_LO, PHUONG_THUC, TRANG_THAI_LO, canhBaoHan, dinhDangNgay } from '@/constants';
 import { Head, Link, usePage } from '@inertiajs/react';
 
 export default function Index({ auth, loHang }) {
@@ -48,6 +48,7 @@ export default function Index({ auth, loHang }) {
                             )}
                             {loHang.data.map((l) => {
                                 const tt = TRANG_THAI_LO[l.trang_thai];
+                                 const cb = canhBaoHan(l.han_xu_ly, l.trang_thai);
                                 return (
                                     <tr key={l.id}>
                                         <td className="px-4 py-3 font-medium">
@@ -60,7 +61,10 @@ export default function Index({ auth, loHang }) {
                                             {LOAI_LO[l.loai_lo]}, {PHUONG_THUC[l.phuong_thuc_van_chuyen]?.toLowerCase()}
                                         </td>
                                         <td className="px-4 py-3">{l.so_booking || l.so_mbl || ''}</td>
-                                        <td className="px-4 py-3">{dinhDangNgay(l.han_xu_ly)}</td>
+                                        <td className="px-4 py-3">
+                                            {dinhDangNgay(l.han_xu_ly)}
+                                            {cb && <span className={`ml-2 rounded px-2 py-0.5 text-xs ${cb.mau}`}>{cb.nhan}</span>}
+                                        </td>
                                         <td className="px-4 py-3">
                                             <span className={`rounded px-2 py-0.5 text-xs ${tt?.mau}`}>{tt?.nhan}</span>
                                         </td>
