@@ -107,7 +107,35 @@ class ChungTuController extends Controller
 
         return back()->with('thanh_cong', 'Đã cập nhật bản gốc.');
     }
+    public function thongTin(Request $request, ChungTu $chungTu)
+    {
+        $this->chanNeuChungTuKhongSua($chungTu);
 
+        if ($chungTu->trang_thai->value === 'khong_ap_dung') {
+            throw ValidationException::withMessages([
+                'so_chung_tu' => 'Chứng từ "Không áp dụng" không nhập thông tin được.',
+            ]);
+        }
+
+        $data = $request->validate([
+            'so_chung_tu' => ['nullable', 'string', 'max:100'],
+            'ngay_phat_hanh' => ['nullable', 'date'],
+            'ben_phat_hanh' => ['nullable', 'string', 'max:255'],
+            'han_nop' => ['nullable', 'date'],
+            'ngay_het_han' => ['nullable', 'date', 'after_or_equal:ngay_phat_hanh'],
+            'ghi_chu' => ['nullable', 'string', 'max:500'],
+        ], [
+            'ngay_het_han.after_or_equal' => 'Ngày hết hạn phải sau hoặc bằng ngày phát hành.',
+            'so_chung_tu.max' => 'Số chứng từ tối đa 100 ký tự.',
+        ]);
+
+        $cot = ['so_chung_tu', 'ngay_phat_hanh', 'ben_phat_hanh', 'han_nop', 'ngay_het_han', 'ghi_chu'];
+
+        // Trường nào không gửi lên thì xóa về rỗng
+        $chungTu->forceFill(array_merge(array_fill_keys($cot, null), $data))->save();
+
+        return back()->with('thanh_cong', 'Đã lưu thông tin chứng từ.');
+    }
     // Xóa mềm, chỉ khi chưa có file
     public function destroy(ChungTu $chungTu)
     {

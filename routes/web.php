@@ -63,6 +63,8 @@ Route::middleware('auth')->group(function () {
         ->name('chung-tu.ap-dung-lai');
     Route::patch('chung-tu/{chungTu}/ban-goc', [ChungTuController::class, 'banGoc'])
         ->name('chung-tu.ban-goc');
+            Route::patch('chung-tu/{chungTu}/thong-tin', [ChungTuController::class, 'thongTin'])
+        ->name('chung-tu.thong-tin');
     Route::delete('chung-tu/{chungTu}', [ChungTuController::class, 'destroy'])
         ->name('chung-tu.destroy');
 

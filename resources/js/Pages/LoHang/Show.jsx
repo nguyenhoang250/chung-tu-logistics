@@ -4,6 +4,7 @@ import OTaiFile from '@/Components/OTaiFile';
 import ThemChungTu from '@/Components/ThemChungTu';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import ChuyenTrangThai from '@/Components/ChuyenTrangThai';
+import ThongTinChungTu from '@/Components/ThongTinChungTu';
 import {
     LOAI_LO,
     PHUONG_THUC,
@@ -133,7 +134,9 @@ export default function Show({ auth, loHang: l, loaiChungTu = [] }) {
                                                 )}
                                             </td>
                                             <td className="py-2 pr-4">{c.bat_buoc ? 'Có' : ''}</td>
-                                            <td className="py-2 pr-4">{c.so_chung_tu}</td>
+                                            <td className="py-2 pr-4">
+                                                <ThongTinChungTu chungTu={c} khoa={!!l.khoa_luc} />
+                                            </td>
                                             <td className="py-2 pr-4">
                                                 <span className={`rounded px-2 py-0.5 text-xs ${t?.mau}`}>
                                                     {t?.nhan ?? c.trang_thai}

@@ -12,18 +12,58 @@ use Inertia\Inertia;
 use App\Models\TepDinhKem;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
+use App\Enums\TrangThaiLo;
+
+use Illuminate\Validation\Rule;
 class LoHangController extends Controller
 {
-    public function index()
+        public function index(Request $request)
     {
+        $loc = $request->validate([
+            'q' => ['nullable', 'string', 'max:100'],
+            'khach_hang_id' => ['nullable', 'integer'],
+            'loai_lo' => ['nullable', Rule::in(['nhap', 'xuat'])],
+            'trang_thai' => ['nullable', Rule::in(array_column(TrangThaiLo::cases(), 'value'))],
+            'tu_ngay' => ['nullable', 'date'],
+            'den_ngay' => ['nullable', 'date', 'after_or_equal:tu_ngay'],
+        ], [
+            'den_ngay.after_or_equal' => 'Ngày kết thúc phải sau hoặc bằng ngày bắt đầu.',
+        ]);
+
+        $tuKhoa = trim($loc['q'] ?? '');
+
+        $loHang = LoHang::with('khachHang:id,ma_khach_hang,ten')
+            ->withCount([
+                'chungTu',
+                'chungTu as bat_buoc_count' => fn ($q) => $q->where('bat_buoc', true),
+            ])
+            ->when($tuKhoa !== '', function ($query) use ($tuKhoa) {
+                $like = '%' . addcslashes($tuKhoa, '\\%_') . '%';
+
+                $query->where(function ($w) use ($like) {
+                    $w->where('so_ho_so', 'like', $like)
+                        ->orWhere('so_booking', 'like', $like)
+                        ->orWhere('so_mbl', 'like', $like)
+                        ->orWhere('so_hbl', 'like', $like)
+                        ->orWhereHas('khachHang', fn ($k) => $k
+                            ->where('ten', 'like', $like)
+                            ->orWhere('ma_khach_hang', 'like', $like))
+                        ->orWhereHas('chungTu', fn ($c) => $c->where('so_chung_tu', 'like', $like));
+                });
+            })
+            ->when($loc['khach_hang_id'] ?? null, fn ($q, $v) => $q->where('khach_hang_id', $v))
+            ->when($loc['loai_lo'] ?? null, fn ($q, $v) => $q->where('loai_lo', $v))
+            ->when($loc['trang_thai'] ?? null, fn ($q, $v) => $q->where('trang_thai', $v))
+            ->when($loc['tu_ngay'] ?? null, fn ($q, $v) => $q->whereDate('created_at', '>=', $v))
+            ->when($loc['den_ngay'] ?? null, fn ($q, $v) => $q->whereDate('created_at', '<=', $v))
+            ->latest('id')
+            ->paginate(15)
+            ->withQueryString();
+
         return Inertia::render('LoHang/Index', [
-            'loHang' => LoHang::with('khachHang:id,ma_khach_hang,ten')
-                ->withCount([
-                    'chungTu',
-                    'chungTu as bat_buoc_count' => fn ($q) => $q->where('bat_buoc', true),
-                ])
-                ->latest('id')
-                ->paginate(15),
+            'loHang' => $loHang,
+            'boLoc' => $loc,
+            'khachHang' => KhachHang::orderBy('ten')->get(['id', 'ma_khach_hang', 'ten']),
         ]);
     }
 
